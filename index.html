@@ -4,12 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Controle de Aterro • EduSan</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1b2d">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aterro">
 <style>
 html,body{margin:0;height:100%;background:#0f1b2d;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#fff}
+#aviso{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#fff;text-align:center;padding:20px}
+#aviso a{background:#2f6fed;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600}
+#instalar{position:fixed;right:14px;bottom:14px;z-index:5;display:none;background:#2f6fed;color:#fff;border:0;border-radius:24px;padding:11px 18px;font-weight:600;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+#instalar span{margin-left:10px;opacity:.8}
 </style>
 </head>
 <body>
 <iframe id="app" src="https://script.google.com/macros/s/AKfycbx75kvjTIvBsNfuZnzW4nr6-4_epzAA62igp6rMfQ5MSleNJup8lL9MljwuxTCGcMhDbQ/exec" allow="clipboard-write; geolocation; camera" allowfullscreen></iframe>
+<div id="aviso"><div>Se o Controle de Aterro não aparecer, abra por aqui:</div><a href="https://script.google.com/macros/s/AKfycbx75kvjTIvBsNfuZnzW4nr6-4_epzAA62igp6rMfQ5MSleNJup8lL9MljwuxTCGcMhDbQ/exec">Abrir Controle de Aterro</a></div>
+<button id="instalar" type="button">📲 Instalar app<span id="fechar" title="Fechar">✕</span></button>
+<script>
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
+(function () {
+  var pedido = null, b = document.getElementById('instalar');
+  var instalado = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
+  var fechado = false; try { fechado = localStorage.getItem('aterro_instalar_fechado') === '1'; } catch (e) {}
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); pedido = e; if (!instalado && !fechado) b.style.display = 'block'; });
+  b.addEventListener('click', function (ev) {
+    if (ev.target.id === 'fechar') { b.style.display = 'none'; try { localStorage.setItem('aterro_instalar_fechado', '1'); } catch (e) {} return; }
+    if (!pedido) return; pedido.prompt(); pedido.userChoice.finally(function () { pedido = null; b.style.display = 'none'; });
+  });
+  window.addEventListener('appinstalled', function () { b.style.display = 'none'; });
+})();
+</script>
 </body>
 </html>
